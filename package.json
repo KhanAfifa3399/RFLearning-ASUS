@@ -1,0 +1,11 @@
+{
+  "name": "gemini-cli",
+  "version": "1.0.0",
+  "type": "module",
+  "bin": {
+    "gemini": "./gemini.js"
+  },
+  "dependencies": {
+    "@google/generative-ai": "^0.24.1"
+  }
+}

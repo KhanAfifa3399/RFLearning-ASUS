@@ -5,6 +5,7 @@ const auth = require('../middleware/auth');
 const role = require('../middleware/roleMiddleware');
 const bcrypt = require('bcryptjs');
 const { pool } = require("../config/db");
+const dashboardController = require("../controllers/dashboardController");
 
 // ===============================
 // 👑 CREATE USER (TEACHER / STUDENT)
@@ -264,4 +265,11 @@ router.delete("/categories/:id", auth, role(1), async (req, res) => {
   });
 
 });
+
+router.get(
+  "/stats",
+  auth,
+  dashboardController.getStats
+);
+
 module.exports = router;

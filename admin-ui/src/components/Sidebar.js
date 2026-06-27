@@ -4,7 +4,10 @@ import { logout } from "../utils/auth";
 export default function Sidebar() {
   const navigate = useNavigate();
   const location = useLocation();
-
+const handleLogout = () => {
+    logout();
+    navigate("/", { replace: true });
+  };
   const isActive = (path) => location.pathname.startsWith(path);
 
   const baseClass =
@@ -58,7 +61,7 @@ export default function Sidebar() {
         </div>
 
         <button
-          onClick={logout}
+          onClick={handleLogout}
           className="w-full mt-5 bg-green-800 hover:bg-green-700 text-white py-3 rounded"
         >
           Logout

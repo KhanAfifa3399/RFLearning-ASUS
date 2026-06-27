@@ -3,6 +3,8 @@ const cors = require('cors');
 const morgan = require('morgan');
 const dotenv = require('dotenv');
 
+dotenv.config();
+
 const authRoutes = require('./routes/authRoutes');
 const userRoutes = require('./routes/userRoutes');
 const adminRoutes = require('./routes/adminRoutes');
@@ -22,8 +24,6 @@ const liveClassRoutes = require('./routes/liveClassRoutes');
 const notificationRoutes = require('./routes/notificationRoutes');
 const analyticsRoutes = require('./routes/analyticsRoutes');
 
-dotenv.config();
-
 const app = express();
 
 app.use(cors());
@@ -36,7 +36,7 @@ app.use('/api/v1/users', userRoutes);
 app.use('/api/v1/admin', adminRoutes);
 app.use('/api/v1/courses', courseRoutes);
 app.use("/api/v1/categories", categoryRoutes);
-app.use('/api/v1/dashboard', dashboardRoutes);
+app.use("/api/v1/dashboard", dashboardRoutes);
 app.use('/api/v1/lectures', lectureRoutes);
 app.use("/api/v1/course-schedule", courseScheduleRoutes);
 app.use('/api/v1/quizzes', quizRoutes);

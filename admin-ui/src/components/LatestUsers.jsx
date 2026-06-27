@@ -1,120 +1,189 @@
+import { useEffect, useState } from "react";
+import { getToken } from "../utils/auth";
+
 export default function LatestUsers() {
 
-    const users = [
-        {
-            name: "Abdullah Ahmed",
-            role: "Student",
-            status: "Active",
-            joined: "Today"
-        },
-        {
-            name: "Muhammad Ali",
-            role: "Teacher",
-            status: "Active",
-            joined: "Yesterday"
-        },
-        {
-            name: "Fatima Khan",
-            role: "Student",
-            status: "Active",
-            joined: "This Week"
-        }
-    ];
+  const [users, setUsers] = useState([]);
 
-    return (
-        <div className="bg-white border border-slate-200 rounded shadow-sm p-6">
+  useEffect(() => {
 
-            <div className="flex justify-between mb-6">
+    const fetchUsers = async () => {
 
-                <div>
+      try {
 
-                    <h2 className="font-semibold text-slate-800">
-                        Latest Users
-                    </h2>
+        const res = await fetch(
+          "http://localhost:5000/api/v1/dashboard/latest-users",
+          {
+            headers: {
+              Authorization: `Bearer ${getToken()}`
+            }
+          }
+        );
 
-                    <p className="text-sm text-slate-400 mt-1">
-                        Recently registered accounts
-                    </p>
+        const data = await res.json();
 
-                </div>
+        console.log(data);
 
-                <button className="text-sm text-green-700">
-                    View All
-                </button>
+        setUsers(data);
 
-            </div>
+      } catch (err) {
+        console.error(err);
+      }
 
-            <table className="w-full">
+    };
 
-                <thead>
+    fetchUsers();
 
-                    <tr className="border-b">
+  }, []);
 
-                        <th className="text-left py-3 text-sm text-slate-500">
-                            Name
-                        </th>
+  const roleColor = (role) => {
 
-                        <th className="text-left py-3 text-sm text-slate-500">
-                            Role
-                        </th>
+    switch (role) {
 
-                        <th className="text-left py-3 text-sm text-slate-500">
-                            Status
-                        </th>
+      case "Admin":
+        return "bg-red-50 text-red-700";
 
-                        <th className="text-left py-3 text-sm text-slate-500">
-                            Joined
-                        </th>
+      case "Teacher":
+        return "bg-blue-50 text-blue-700";
 
-                    </tr>
+      case "Student":
+        return "bg-green-50 text-green-700";
 
-                </thead>
+      default:
+        return "bg-slate-100 text-slate-700";
 
-                <tbody>
+    }
 
-                    {users.map((user, index) => (
+  };
 
-                        <tr
-                            key={index}
-                            className="border-b border-slate-100"
-                        >
+  const statusColor = (status) => {
 
-                            <td className="py-4 text-slate-700">
-                                {user.name}
-                            </td>
+    switch (status) {
 
-                            <td>
+      case "active":
+        return "bg-green-50 text-green-700";
 
-                                <span className="bg-blue-50 text-blue-700 px-3 py-1 rounded text-sm">
+      case "inactive":
+        return "bg-yellow-50 text-yellow-700";
 
-                                    {user.role}
+      case "suspended":
+        return "bg-red-50 text-red-700";
 
-                                </span>
+      default:
+        return "bg-slate-100 text-slate-700";
 
-                            </td>
+    }
 
-                            <td>
+  };
 
-                                <span className="bg-green-50 text-green-700 px-3 py-1 rounded text-sm">
+  return (
 
-                                    {user.status}
+    <div className="bg-white border border-slate-200 rounded shadow-sm p-6">
 
-                                </span>
+      <div className="flex justify-between mb-6">
 
-                            </td>
+        <div>
 
-                            <td className="text-slate-500 text-sm">
-                                {user.joined}
-                            </td>
+          <h2 className="font-semibold text-slate-800">
+            Latest Users
+          </h2>
 
-                        </tr>
-
-                    ))}
-
-                </tbody>
-
-            </table>
+          <p className="text-sm text-slate-400 mt-1">
+            Recently Enrolled Students
+          </p>
 
         </div>
-    );
+
+      </div>
+
+      <table className="w-full">
+
+        <thead>
+
+          <tr className="border-b">
+
+            <th className="text-left py-3 text-sm text-slate-500">
+              Name
+            </th>
+
+            <th className="text-left py-3 text-sm text-slate-500">
+              Role
+            </th>
+
+            <th className="text-left py-3 text-sm text-slate-500">
+              Status
+            </th>
+
+            <th className="text-left py-3 text-sm text-slate-500">
+              Joined
+            </th>
+
+          </tr>
+
+        </thead>
+
+        <tbody>
+
+          {users.length === 0 ? (
+
+            <tr>
+              <td
+                colSpan="4"
+                className="text-center py-6 text-slate-400"
+              >
+                No users found
+              </td>
+            </tr>
+
+          ) : (
+
+            users.map((user) => (
+
+              <tr
+                key={user.id}
+                className="border-b border-slate-100"
+              >
+
+                <td className="py-4 text-slate-700">
+                  {user.full_name}
+                </td>
+
+                <td>
+
+                  <span
+                    className={`px-3 py-1 rounded text-sm ${roleColor(user.role)}`}
+                  >
+                    {user.role}
+                  </span>
+
+                </td>
+
+                <td>
+
+                  <span
+                    className={`px-3 py-1 rounded text-sm ${statusColor(user.status)}`}
+                  >
+                    {user.status}
+                  </span>
+
+                </td>
+
+                <td className="text-slate-500 text-sm">
+                  {new Date(user.created_at).toLocaleDateString()}
+                </td>
+
+              </tr>
+
+            ))
+
+          )}
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  );
+
 }

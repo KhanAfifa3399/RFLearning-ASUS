@@ -1,7 +1,31 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { getToken } from "../utils/auth";
 
 export default function Topbar() {
+const [user, setUser] = useState(null);
 
+ useEffect(() => {
+    const loadProfile = async () => {
+      try {
+        const res = await fetch(
+          "http://localhost:5000/api/auth/profile",
+          {
+            headers: {
+              Authorization: `Bearer ${getToken()}`
+            }
+          }
+        );
+
+        const data = await res.json();
+        setUser(data);
+
+      } catch (err) {
+        console.error(err);
+      }
+    };
+
+    loadProfile();
+  }, []);
     return (
 
         <div className="bg-white border border-slate-200 rounded p-5 shadow-sm mb-6">
@@ -44,9 +68,11 @@ export default function Topbar() {
                             Last Login
                         </p>
 
-                        <p className="text-sm font-medium text-slate-700">
-                            Today 09:30 AM
-                        </p>
+                     <p className="text-sm font-medium text-slate-700">
+  {user?.last_login
+    ? new Date(user.last_login).toLocaleString()
+    : "Never"}
+</p>
 
                     </div>
 
@@ -56,9 +82,9 @@ export default function Topbar() {
                             Logged In As
                         </p>
 
-                        <p className="font-semibold text-slate-800">
-                            Super Admin
-                        </p>
+                       <p className="font-semibold text-slate-800">
+  {user?.full_name || "Admin"}
+</p>
 
                     </div>
 
